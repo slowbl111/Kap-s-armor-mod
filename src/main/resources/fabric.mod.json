@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "kaps_armor_mod",
+  "version": "${version}",
+  "name": "Kap's Armor Mod",
+  "description": "Hides equipped armor only on your own player preview in the inventory. Made by k1yrr. Bug reports: Discord u7mh.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.noodle.inventoryarmorhide.InventoryArmorHideClient"
+    ],
+    "modmenu": [
+      "dev.noodle.inventoryarmorhide.KapsArmorModMenu"
+    ]
+  },
+  "mixins": [
+    "inventory_armor_hide.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "authors": [
+    "k1yrr"
+  ],
+  "suggests": {
+    "modmenu": ">=17.0.1"
+  }
+}
