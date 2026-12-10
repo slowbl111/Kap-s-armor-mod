@@ -3,8 +3,7 @@
   "package": "dev.noodle.inventoryarmorhide.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "InventoryScreenMixin",
-    "ArmorFeatureRendererMixin"
+    "InventoryScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

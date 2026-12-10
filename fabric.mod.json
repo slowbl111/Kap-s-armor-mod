@@ -8,6 +8,9 @@
   "entrypoints": {
     "client": [
       "dev.noodle.inventoryarmorhide.InventoryArmorHideClient"
+    ],
+    "modmenu": [
+      "dev.noodle.inventoryarmorhide.KapsArmorModMenu"
     ]
   },
   "mixins": [
@@ -16,9 +19,13 @@
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "1.21.11",
-    "java": ">=21"
+    "java": ">=21",
+    "fabric-api": "*"
   },
   "authors": [
     "k1yrr"
-  ]
+  ],
+  "suggests": {
+    "modmenu": ">=17.0.1"
+  }
 }
