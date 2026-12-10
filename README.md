@@ -1,13 +1,10 @@
 # Kap's Armor Mod
 
-Client-side Fabric mod for Minecraft 1.21.11, made by **k1yrr**.
+Fabric client mod for Minecraft 1.21.11.
 
-- Hides equipped armor only on your own inventory character preview.
-- Keeps armor slots, protection, enchantments and effects unchanged.
-- Does not hide armor on players in the world.
-- Press **K** to toggle the effect.
-- If you have **Mod Menu** installed, select Kap's Armor Mod and click its configure button to toggle the setting.
+Hides equipped armor only from your own player preview in the inventory. Armor remains equipped, armor slots remain visible, and protection/effects are unchanged. Other players and your in-world player model are unaffected.
 
-Bug reports: contact **u7mh on Discord**.
+- Press **K** to toggle the inventory armor preview.
+- With Mod Menu installed, open **Kap's Armor Mod** to change the setting.
 
-Build with Java 21 and Gradle: `gradle build`.
+Made by **k1yrr**. Bug reports: Discord **u7mh**.

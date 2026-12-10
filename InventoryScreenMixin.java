@@ -2,74 +2,40 @@ package dev.noodle.inventoryarmorhide.mixin;
 
 import dev.noodle.inventoryarmorhide.ArmorPreviewState;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.client.render.entity.state.BipedEntityRenderState;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenMixin {
-    @Unique private static LivingEntity kapsArmorMod$previewEntity;
-    @Unique private static ItemStack kapsArmorMod$head = ItemStack.EMPTY;
-    @Unique private static ItemStack kapsArmorMod$chest = ItemStack.EMPTY;
-    @Unique private static ItemStack kapsArmorMod$legs = ItemStack.EMPTY;
-    @Unique private static ItemStack kapsArmorMod$feet = ItemStack.EMPTY;
-
+    /**
+     * Minecraft 1.21.11 builds a separate render-state snapshot for the inventory
+     * player preview. Clear armor only on that snapshot, not on the real player.
+     * This keeps equipped items, armor slots, protection, and world rendering intact.
+     */
     @Inject(
-        method = "drawEntity(Lnet/minecraft/client/gui/DrawContext;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V",
-        at = @At("HEAD")
-    )
-    private static void kapsArmorMod$hidePreviewEquipment(
-        DrawContext context,
-        int x1, int y1, int x2, int y2, int size,
-        float scale, float mouseX, float mouseY,
-        LivingEntity entity,
-        CallbackInfo ci
-    ) {
-        if (!ArmorPreviewState.isEnabled() || entity != MinecraftClient.getInstance().player) return;
-
-        // The inventory preview is rendered through a deferred render queue. Temporarily
-        // remove armor while its render state is captured, then restore it immediately.
-        kapsArmorMod$previewEntity = entity;
-        kapsArmorMod$head = entity.getEquippedStack(EquipmentSlot.HEAD);
-        kapsArmorMod$chest = entity.getEquippedStack(EquipmentSlot.CHEST);
-        kapsArmorMod$legs = entity.getEquippedStack(EquipmentSlot.LEGS);
-        kapsArmorMod$feet = entity.getEquippedStack(EquipmentSlot.FEET);
-
-        entity.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        entity.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
-        entity.equipStack(EquipmentSlot.LEGS, ItemStack.EMPTY);
-        entity.equipStack(EquipmentSlot.FEET, ItemStack.EMPTY);
-    }
-
-    @Inject(
-        method = "drawEntity(Lnet/minecraft/client/gui/DrawContext;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V",
+        method = "drawEntity(Lnet/minecraft/entity/LivingEntity;)Lnet/minecraft/client/render/entity/state/EntityRenderState;",
         at = @At("RETURN")
     )
-    private static void kapsArmorMod$restoreEquipment(
-        DrawContext context,
-        int x1, int y1, int x2, int y2, int size,
-        float scale, float mouseX, float mouseY,
+    private static void kapsArmorMod$hideArmorInInventoryPreview(
         LivingEntity entity,
-        CallbackInfo ci
+        CallbackInfoReturnable<EntityRenderState> cir
     ) {
-        if (kapsArmorMod$previewEntity != entity) return;
+        if (!ArmorPreviewState.isEnabled()) return;
+        if (entity != MinecraftClient.getInstance().player) return;
 
-        entity.equipStack(EquipmentSlot.HEAD, kapsArmorMod$head);
-        entity.equipStack(EquipmentSlot.CHEST, kapsArmorMod$chest);
-        entity.equipStack(EquipmentSlot.LEGS, kapsArmorMod$legs);
-        entity.equipStack(EquipmentSlot.FEET, kapsArmorMod$feet);
-
-        kapsArmorMod$previewEntity = null;
-        kapsArmorMod$head = ItemStack.EMPTY;
-        kapsArmorMod$chest = ItemStack.EMPTY;
-        kapsArmorMod$legs = ItemStack.EMPTY;
-        kapsArmorMod$feet = ItemStack.EMPTY;
+        EntityRenderState renderState = cir.getReturnValue();
+        if (renderState instanceof BipedEntityRenderState bipedState) {
+            bipedState.equippedHeadStack = ItemStack.EMPTY;
+            bipedState.equippedChestStack = ItemStack.EMPTY;
+            bipedState.equippedLegsStack = ItemStack.EMPTY;
+            bipedState.equippedFeetStack = ItemStack.EMPTY;
+        }
     }
 }
